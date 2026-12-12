@@ -570,3 +570,7 @@ ul.printlog li .t { font-family: var(--mono); font-size: .82rem; color: var(--fa
 .auteur-cap { font-size: 0.74rem; color: var(--text); margin: 6px 0 0; line-height: 1.35; }
 .auteur-cap .stars { color: var(--amber); font-size: 0.7rem; }
 .auteur-runners { font-family: var(--mono); font-size: 0.72rem; color: var(--faint); margin: 2px 0 0; }
+.dir-chips { margin-bottom: 10px; }
+.dir-search { margin-bottom: 14px; }
+.dir-search input { max-width: 420px; }
+.dir-body .spot-k { margin-bottom: 4px; }

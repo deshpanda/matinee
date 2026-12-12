@@ -150,7 +150,7 @@ if (keepShelves) {
       insights.recs = prev.recs;
       insights.isDemo = true;
       writeFileSync(join(ROOT, 'data', 'demo.json'), JSON.stringify(insights));
-      console.log(`data/demo.json recut with existing shelves (auteur: ${insights.auteur?.name}).`);
+      console.log(`data/demo.json recut with existing shelves (top director: ${insights.directorIndex?.[0]?.name}).`);
       process.exit(0);
     }
   } catch { /* fall through to a full build */ }

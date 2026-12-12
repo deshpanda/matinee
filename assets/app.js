@@ -329,68 +329,112 @@ function secTiles(v, wrap) {
   wrap.appendChild(tiles);
 }
 
-// The auteur: the director you have given the most nights to. Uses the
-// spotlight treatment the Next page already uses for a master, because that
-// is exactly what this is, chosen by your own diary instead of by rotation.
-function secAuteur(v, wrap) {
-  const a = v.auteur;
-  if (!a || a.count < 2) return;
-  const sec = block('The auteur', 'the one you keep going back to');
+// The directors you return to. The three you have watched most are offered up
+// front; anyone else in the diary is a search away. Picking any of them shows
+// what you actually watched, best first, which is the question behind both
+// "who is my most watched director" and "how many of theirs have I seen".
+function secDirectors(v, wrap) {
+  const index = v.directorIndex;
+  if (!index?.length) return;
+  const sec = block('The directors', 'who you keep going back to');
   const card = h('div', 'spotlight auteur');
 
-  card.appendChild(h('p', 'spot-k', 'most watched, all time'));
-  const nameLink = h('a', 'spot-name', a.name);
-  nameLink.href = dirUrl(a.name);
-  nameLink.target = '_blank';
-  nameLink.rel = 'noopener';
-  card.appendChild(nameLink);
+  const chipsRow = h('div', 'yr-chips dir-chips');
+  const searchWrap = h('div', 'archive-filter dir-search');
+  const input = h('input');
+  input.type = 'search';
+  input.placeholder = 'search any director in your diary…';
+  input.setAttribute('aria-label', 'Search directors');
+  searchWrap.appendChild(input);
 
-  const bits = [`${a.count} films`];
-  if (a.avgRating) bits.push(`${a.avgRating}★ average`);
-  if (a.share) bits.push(`${a.share}% of everything you have seen`);
-  card.appendChild(h('p', 'auteur-line', bits.join(' · ')));
+  const body = h('div', 'dir-body');
+  let selected = index[0].name;
 
-  if (a.tiedAt > 1) {
-    card.appendChild(h('p', 'auteur-tie',
-      `level on count with ${a.tiedAt - 1} other${a.tiedAt > 2 ? 's' : ''}, ahead on how you rate them`));
-  }
+  const showFilms = (d) => {
+    body.innerHTML = '';
+    body.appendChild(h('p', 'spot-k', `${d.count} film${d.count === 1 ? '' : 's'} of theirs, in your diary`));
+    const nameLink = h('a', 'spot-name', d.name);
+    nameLink.href = dirUrl(d.name);
+    nameLink.target = '_blank';
+    nameLink.rel = 'noopener';
+    body.appendChild(nameLink);
 
-  // their films, best first
-  const strip = h('div', 'auteur-films');
-  for (const f of a.films) {
-    const el = f.tid ? h('a', 'auteur-film') : h('div', 'auteur-film');
-    if (f.tid) { el.href = lbUrl(f.tid); el.target = '_blank'; el.rel = 'noopener'; }
-    if (f.poster) {
-      const img = document.createElement('img');
-      img.loading = 'lazy';
-      img.alt = `${f.title} poster`;
-      img.src = `https://image.tmdb.org/t/p/w342${f.poster}`;
-      el.appendChild(img);
-    } else {
-      el.appendChild(h('div', 'noposter', f.title));
+    const bits = [];
+    if (d.avgRating) bits.push(`${d.avgRating}★ average`);
+    if (d.share) bits.push(`${d.share}% of everything you have seen`);
+    if (bits.length) body.appendChild(h('p', 'auteur-line', bits.join(' · ')));
+
+    const strip = h('div', 'auteur-films');
+    for (const f of d.films) {
+      const el = f.tid ? h('a', 'auteur-film') : h('div', 'auteur-film');
+      if (f.tid) { el.href = lbUrl(f.tid); el.target = '_blank'; el.rel = 'noopener'; }
+      if (f.poster) {
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        img.alt = `${f.title} poster`;
+        img.src = `https://image.tmdb.org/t/p/w342${f.poster}`;
+        el.appendChild(img);
+      } else {
+        el.appendChild(h('div', 'noposter', f.title));
+      }
+      const cap = h('p', 'auteur-cap', f.title);
+      if (f.r) cap.appendChild(h('span', 'stars', ` ${stars(f.r)}`));
+      el.appendChild(cap);
+      strip.appendChild(el);
     }
-    const cap = h('p', 'auteur-cap', f.title);
-    if (f.r) cap.appendChild(h('span', 'stars', ` ${stars(f.r)}`));
-    el.appendChild(cap);
-    strip.appendChild(el);
-  }
-  card.appendChild(strip);
+    body.appendChild(strip);
+  };
 
-  if (a.runnersUp?.length) {
-    const r = h('p', 'auteur-runners');
-    r.appendChild(document.createTextNode('behind them: '));
-    a.runnersUp.forEach((d, i) => {
-      if (i) r.appendChild(document.createTextNode(' · '));
-      const link = h('a', null, d.name);
-      link.href = dirUrl(d.name);
-      link.target = '_blank';
-      link.rel = 'noopener';
-      r.appendChild(link);
-      r.appendChild(document.createTextNode(` ${d.count}`));
-    });
-    card.appendChild(r);
-  }
+  const renderChips = (list, isSearch) => {
+    chipsRow.innerHTML = '';
+    if (!list.length) {
+      chipsRow.appendChild(h('p', 'hint-line', 'nobody by that name in your diary'));
+      return;
+    }
+    for (const d of list) {
+      const b = h('button', 'chip' + (d.name === selected ? ' chip-on' : ''),
+        `${d.name} · ${d.count}`);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        selected = d.name;
+        [...chipsRow.children].forEach((c) => c.classList.toggle('chip-on', c === b));
+        showFilms(d);
+      });
+      chipsRow.appendChild(b);
+    }
+    if (isSearch && list.length === 1) {
+      // one obvious answer: show it without making them click
+      selected = list[0].name;
+      chipsRow.firstChild.classList.add('chip-on');
+      showFilms(list[0]);
+    }
+  };
 
+  // The default row is the top three, plus whoever is currently showing if a
+  // search took you somewhere else: clearing the box should never leave the
+  // films on screen with no chip owning them.
+  const defaultChips = () => {
+    const top3 = index.slice(0, 3);
+    if (top3.some((d) => d.name === selected)) return top3;
+    const current = index.find((d) => d.name === selected);
+    return current ? [...top3, current] : top3;
+  };
+
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    if (!q) { renderChips(defaultChips(), false); return; }
+    renderChips(
+      index.filter((d) => d.name.toLowerCase().includes(q)).slice(0, 10),
+      true,
+    );
+  });
+
+  renderChips(defaultChips(), false);
+  showFilms(index[0]);
+
+  card.appendChild(chipsRow);
+  card.appendChild(searchWrap);
+  card.appendChild(body);
   sec.appendChild(card);
   wrap.appendChild(sec);
 }
@@ -1509,7 +1553,7 @@ function secPrints(v, wrap) {
 }
 
 const PAGES = {
-  overview: [secHero, secTiles, secAuteur, secReel, secRecent, secWall],
+  overview: [secHero, secTiles, secDirectors, secReel, secRecent, secWall],
   stats: [secYears, secHabits, secTaste, secMap, secCentury, secGaps, secPeople, secRange, secVerdicts, secYearReview],
   next: [secNext],
   school: [secSchool],
