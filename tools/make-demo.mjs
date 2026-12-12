@@ -139,6 +139,23 @@ data.generatedAt = '2026-07-18';
 
 const insights = computeInsights(data);
 console.log(`Insights: ${insights.totals.uniqueFilms} films, ${insights.totals.hours} h.`);
+// --keep-shelves: the persona's diary has not changed, so reuse the shelves
+// already in data/demo.json and skip the TMDB round trips. Use it when only
+// the insights engine changed.
+const keepShelves = process.argv.includes('--keep-shelves');
+if (keepShelves) {
+  try {
+    const prev = JSON.parse(readFileSync(join(ROOT, 'data', 'demo.json'), 'utf8'));
+    if (prev.recs) {
+      insights.recs = prev.recs;
+      insights.isDemo = true;
+      writeFileSync(join(ROOT, 'data', 'demo.json'), JSON.stringify(insights));
+      console.log(`data/demo.json recut with existing shelves (auteur: ${insights.auteur?.name}).`);
+      process.exit(0);
+    }
+  } catch { /* fall through to a full build */ }
+}
+
 const syllabus = JSON.parse(readFileSync(join(ROOT, 'data', 'syllabus.json'), 'utf8'));
 if (existsSync(join(ROOT, 'data', 'imdb-slice.json'))) {
   setImdbSlice(JSON.parse(readFileSync(join(ROOT, 'data', 'imdb-slice.json'), 'utf8')));

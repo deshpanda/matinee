@@ -545,3 +545,28 @@ ul.printlog li .t { font-family: var(--mono); font-size: .82rem; color: var(--fa
 }
 .teaser-row input:focus { outline: 2px solid var(--amber); border-color: var(--amber); }
 .teaser-panel { text-align: left; margin-top: 8px; }
+
+/* ---- the auteur ---- */
+.auteur { padding-bottom: 14px; }
+.auteur-line { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); margin: -6px 0 0; }
+.auteur-tie { font-family: var(--mono); font-size: 0.7rem; color: var(--faint); margin: 5px 0 0; }
+.auteur-films {
+  display: grid; gap: 10px; margin: 16px 0 12px;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+.auteur-film { display: block; text-decoration: none; }
+.auteur-film img {
+  width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block;
+  border-radius: 6px; border: 1px solid var(--line);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.auteur-film:hover img { border-color: var(--amber); transform: translateY(-2px); }
+.auteur-film:hover { text-decoration: none; }
+.auteur-film .noposter {
+  display: grid; place-items: center; aspect-ratio: 2 / 3; padding: 8px; text-align: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  font-size: 0.72rem; color: var(--muted);
+}
+.auteur-cap { font-size: 0.74rem; color: var(--text); margin: 6px 0 0; line-height: 1.35; }
+.auteur-cap .stars { color: var(--amber); font-size: 0.7rem; }
+.auteur-runners { font-family: var(--mono); font-size: 0.72rem; color: var(--faint); margin: 2px 0 0; }

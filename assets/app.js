@@ -329,6 +329,72 @@ function secTiles(v, wrap) {
   wrap.appendChild(tiles);
 }
 
+// The auteur: the director you have given the most nights to. Uses the
+// spotlight treatment the Next page already uses for a master, because that
+// is exactly what this is, chosen by your own diary instead of by rotation.
+function secAuteur(v, wrap) {
+  const a = v.auteur;
+  if (!a || a.count < 2) return;
+  const sec = block('The auteur', 'the one you keep going back to');
+  const card = h('div', 'spotlight auteur');
+
+  card.appendChild(h('p', 'spot-k', 'most watched, all time'));
+  const nameLink = h('a', 'spot-name', a.name);
+  nameLink.href = dirUrl(a.name);
+  nameLink.target = '_blank';
+  nameLink.rel = 'noopener';
+  card.appendChild(nameLink);
+
+  const bits = [`${a.count} films`];
+  if (a.avgRating) bits.push(`${a.avgRating}★ average`);
+  if (a.share) bits.push(`${a.share}% of everything you have seen`);
+  card.appendChild(h('p', 'auteur-line', bits.join(' · ')));
+
+  if (a.tiedAt > 1) {
+    card.appendChild(h('p', 'auteur-tie',
+      `level on count with ${a.tiedAt - 1} other${a.tiedAt > 2 ? 's' : ''}, ahead on how you rate them`));
+  }
+
+  // their films, best first
+  const strip = h('div', 'auteur-films');
+  for (const f of a.films) {
+    const el = f.tid ? h('a', 'auteur-film') : h('div', 'auteur-film');
+    if (f.tid) { el.href = lbUrl(f.tid); el.target = '_blank'; el.rel = 'noopener'; }
+    if (f.poster) {
+      const img = document.createElement('img');
+      img.loading = 'lazy';
+      img.alt = `${f.title} poster`;
+      img.src = `https://image.tmdb.org/t/p/w342${f.poster}`;
+      el.appendChild(img);
+    } else {
+      el.appendChild(h('div', 'noposter', f.title));
+    }
+    const cap = h('p', 'auteur-cap', f.title);
+    if (f.r) cap.appendChild(h('span', 'stars', ` ${stars(f.r)}`));
+    el.appendChild(cap);
+    strip.appendChild(el);
+  }
+  card.appendChild(strip);
+
+  if (a.runnersUp?.length) {
+    const r = h('p', 'auteur-runners');
+    r.appendChild(document.createTextNode('behind them: '));
+    a.runnersUp.forEach((d, i) => {
+      if (i) r.appendChild(document.createTextNode(' · '));
+      const link = h('a', null, d.name);
+      link.href = dirUrl(d.name);
+      link.target = '_blank';
+      link.rel = 'noopener';
+      r.appendChild(link);
+      r.appendChild(document.createTextNode(` ${d.count}`));
+    });
+    card.appendChild(r);
+  }
+
+  sec.appendChild(card);
+  wrap.appendChild(sec);
+}
+
 function secReel(v, wrap) {
   const hm = block('The reel — year by year', 'one cell per day, one scale');
   // titles per day, so a cell can name its films on hover
@@ -1443,7 +1509,7 @@ function secPrints(v, wrap) {
 }
 
 const PAGES = {
-  overview: [secHero, secTiles, secReel, secRecent, secWall],
+  overview: [secHero, secTiles, secAuteur, secReel, secRecent, secWall],
   stats: [secYears, secHabits, secTaste, secMap, secCentury, secGaps, secPeople, secRange, secVerdicts, secYearReview],
   next: [secNext],
   school: [secSchool],
